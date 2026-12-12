@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mosab Alshammari">
+<title>Fire Alarm Incident Report</title>
+<style>
+:root{--ink:#1A1A1A;--muted:#555555;--line:#B8B8B8;--soft:#F4F4F4;--acc:#9E1B1F;--acc2:#7A1418}
+*{box-sizing:border-box;border-radius:0}
+body{margin:0;background:#E9E9E9;font-family:'Times New Roman',Times,serif;color:var(--ink);font-size:16px}
+.wrap{max-width:900px;margin:0 auto;padding:16px}
+.sheet{background:#FFFFFF;border:1px solid var(--line);padding:20px}
+.top{display:flex;align-items:center;gap:16px;border-bottom:3px solid var(--acc);padding-bottom:12px}
+.logo{width:120px;height:80px;border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;overflow:hidden;color:var(--muted);font-size:14px;background:#FFFFFF}
+.logo img{max-width:100%;max-height:100%}
+.ttl{flex:1}
+.ttl h1{margin:0;font-size:24px;font-weight:bold;letter-spacing:.3px}
+.ttl .no{margin-top:4px;color:var(--muted);font-size:15px}
+.gear{border:1px solid var(--line);background:#FFFFFF;font-family:inherit;font-size:14px;padding:6px 10px;cursor:pointer}
+section{margin-top:18px}
+section h2{margin:0 0 10px;font-size:17px;color:#FFFFFF;background:var(--acc);padding:6px 10px;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.f label{display:block;font-size:14px;color:var(--muted);margin-bottom:3px}
+.f label .req{color:var(--acc)}
+input,select,textarea{width:100%;font-family:'Times New Roman',Times,serif;font-size:16px;padding:7px 8px;border:1px solid var(--line);background:#FFFFFF;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:-1px}
+input[readonly]{background:var(--soft)}
+textarea{min-height:70px;resize:vertical}
+.full{grid-column:1/-1}
+.err{color:var(--acc);font-size:13px;margin-top:3px;display:none}
+.bad input,.bad select{border-color:var(--acc)}
+.bad .err{display:block}
+table.ppl{width:100%;border-collapse:collapse}
+table.ppl th{background:var(--soft);font-weight:bold;font-size:14px;text-align:left;padding:6px;border:1px solid var(--line)}
+table.ppl td{border:1px solid var(--line);padding:4px}
+table.ppl td input,table.ppl td select{border:none;padding:5px}
+.x{border:1px solid var(--line);background:#FFFFFF;cursor:pointer;font-family:inherit;font-size:14px;padding:4px 8px}
+.btn{font-family:'Times New Roman',Times,serif;font-size:16px;padding:9px 16px;border:1px solid var(--ink);background:#FFFFFF;color:var(--ink);cursor:pointer}
+.btn.main{background:var(--acc);border-color:var(--acc);color:#FFFFFF}
+.btn.main:hover{background:var(--acc2)}
+.btn:hover{background:var(--soft)}
+.btn.main:hover{background:var(--acc2)}
+.add{margin-top:8px}
+.photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ph{border:1px solid var(--line);padding:6px;background:#FFFFFF}
+.ph img{width:100%;display:block}
+.ph input{margin-top:6px;font-size:14px;padding:5px}
+.ph .x{margin-top:6px;width:100%}
+.sig{border:1px solid var(--line);background:#FFFFFF;width:100%;height:110px;touch-action:none;display:block}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+.panel{display:none;margin-top:14px;border:1px solid var(--line);padding:12px;background:var(--soft)}
+.panel.on{display:block}
+.panel .grid textarea{min-height:120px;font-size:14px}
+#report{display:none}
+@media (max-width:640px){.grid,.grid.three{grid-template-columns:minmax(0,1fr)}.photos{grid-template-columns:repeat(2,minmax(0,1fr))}.top{flex-wrap:wrap}.wrap{padding:8px}.sheet{padding:12px}}
+@media print{
+ @page{size:A4;margin:12mm}
+ body{background:#FFFFFF}
+ .wrap{display:none}
+ #report{display:block;font-family:'Times New Roman',Times,serif;color:#000000;font-size:12pt}
+ #report .rh{display:flex;align-items:center;gap:14px;border-bottom:2.5pt solid var(--acc);padding-bottom:8pt}
+ #report .rh .rl{width:110pt;height:60pt;display:flex;align-items:center}
+ #report .rh .rl img{max-width:110pt;max-height:60pt}
+ #report h1{font-size:18pt;margin:0}
+ #report .rno{font-size:11pt;color:#333333;margin-top:2pt}
+ #report h2{font-size:12.5pt;background:var(--acc);color:#FFFFFF;padding:3pt 6pt;margin:12pt 0 5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-after:avoid}
+ #report table{width:100%;border-collapse:collapse;break-inside:avoid}
+ #report td,#report th{border:0.75pt solid #999999;padding:4pt 6pt;vertical-align:top;font-size:11pt;text-align:left}
+ #report td.k,#report th{background:#F0F0F0;font-weight:bold;width:22%;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #report .rp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8pt}
+ #report .rp div{break-inside:avoid;border:0.75pt solid #999999;padding:4pt}
+ #report .rp img{width:100%;display:block}
+ #report .rp p{margin:3pt 0 0;font-size:10pt}
+ #report .rs img{height:55pt}
+ #report [dir=rtl]{text-align:right}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="sheet" id="form">
+
+<div class="top">
+ <div class="logo" id="logoBox" title="Logo"><span id="logoTxt">Logo</span></div>
+ <input type="file" id="logoFile" accept="image/*" hidden>
+ <div class="ttl"><h1>Fire Alarm Incident Report</h1><div class="no">Report No. <span id="repNo"></span></div></div>
+ <button class="gear" id="gearBtn" type="button">Lists</button>
+</div>
+
+<div class="panel" id="panel">
+ <div class="grid three" id="panelGrid"></div>
+ <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap">
+  <button class="btn main" id="saveLists" type="button">Save lists</button>
+  <button class="btn" id="resetLists" type="button">Restore default lists</button>
+  <button class="btn" id="removeLogo" type="button">Remove logo</button>
+ </div>
+</div>
+
+<section>
+ <h2>1. Alarm Details</h2>
+ <div class="grid">
+  <div class="f" data-req><label>Date <span class="req">*</span></label><input type="date" id="date"><div class="err">Required</div></div>
+  <div class="f" data-req><label>Alarm Start Time <span class="req">*</span></label><input type="time" id="time"><div class="err">Required</div></div>
+  <div class="f" data-req><label>Device ID / Location <span class="req">*</span></label><input type="text" id="device"><div class="err">Required</div></div>
+  <div class="f"><label>Floor</label><select id="floor" data-list="floors"></select></div>
+  <div class="f"><label>Area</label><select id="area" data-list="areas"></select></div>
+  <div class="f"><label>Flat / Room No.</label><input type="text" id="flat"></div>
+  <div class="f"><label>Device Type</label><select id="devtype" data-list="deviceTypes"></select></div>
+  <div class="f"><label>Reported By</label><select id="reportedBy" data-list="reportedBy"></select></div>
+ </div>
+</section>
+
+<section>
+ <h2>2. Classification</h2>
+ <div class="grid">
+  <div class="f" data-req><label>Classification <span class="req">*</span></label><select id="cls" data-list="classifications"></select><div class="err">Required</div></div>
+  <div class="f" data-req><label>Cause <span class="req">*</span></label><select id="cause" data-list="causes"></select><div class="err">Required</div></div>
+  <div class="f"><label>Evacuation</label><select id="evac" data-list="yesNo"></select></div>
+  <div class="f"><label>Civil Defense Notified</label><select id="cd" data-list="yesNo"></select></div>
+  <div class="f full"><label>Description</label><textarea id="desc"></textarea></div>
+ </div>
+</section>
+
+<section>
+ <h2>3. Response</h2>
+ <div class="grid">
+  <div class="f" data-req><label>Responded By <span class="req">*</span></label><input type="text" id="respName"><div class="err">Required</div></div>
+  <div class="f"><label>Employee ID</label><input type="text" id="respId" inputmode="numeric"></div>
+  <div class="f"><label>Responder Team</label><select id="respTeam" data-list="teams"></select></div>
+  <div class="f"><label>Arrival Time</label><input type="time" id="arr"></div>
+  <div class="f"><label>Alarm End Time (Reset)</label><input type="time" id="reset"></div>
+  <div class="f"><label>Response Time (min)</label><input type="text" id="respMin" readonly></div>
+  <div class="f"><label>Alarm Duration (min)</label><input type="text" id="durMin" readonly></div>
+ </div>
+</section>
+
+<section>
+ <h2>4. Persons Involved</h2>
+ <table class="ppl"><thead><tr><th>Name</th><th style="width:18%">Employee ID</th><th style="width:20%">Department</th><th style="width:20%">Role</th><th style="width:44px"></th></tr></thead><tbody id="pplBody"></tbody></table>
+ <button class="btn add" id="addPerson" type="button">+ Add person</button>
+</section>
+
+<section>
+ <h2>5. Photos</h2>
+ <div class="photos" id="photos"></div>
+ <input type="file" id="photoFile" accept="image/*" multiple hidden>
+ <button class="btn add" id="addPhoto" type="button">+ Add photo</button>
+</section>
+
+<section>
+ <h2>6. Actions and Recommendations</h2>
+ <div class="grid">
+  <div class="f"><label>Action Taken</label><select id="action" data-list="actions"></select></div>
+  <div class="f"><label>Status</label><select id="status" data-list="statuses"></select></div>
+  <div class="f full"><label>Recommendations</label><textarea id="recs"></textarea></div>
+ </div>
+</section>
+
+<section>
+ <h2>7. Prepared By</h2>
+ <div class="grid">
+  <div class="f" data-req><label>Name <span class="req">*</span></label><input type="text" id="prepName"><div class="err">Required</div></div>
+  <div class="f"><label>Employee ID</label><input type="text" id="prepId" inputmode="numeric"></div>
+  <div class="f"><label>Job Title</label><input type="text" id="prepTitle"></div>
+  <div class="f"><label>Date</label><input type="date" id="prepDate"></div>
+  <div class="f full"><label>Signature</label><canvas class="sig" id="sig"></canvas><button class="x" id="sigClear" type="button" style="margin-top:6px">Clear signature</button></div>
+ </div>
+</section>
+
+<div class="actions">
+ <button class="btn main" id="pdfBtn" type="button">Export PDF</button>
+ <button class="btn" id="wordBtn" type="button">Export Word</button>
+ <button class="btn" id="clearBtn" type="button">Clear form</button>
+</div>
+<div class="err" id="formErr" style="margin-top:8px">Complete the required fields marked *.</div>
+
+</div>
+</div>
+
+<div id="report"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+<script>
+(function(){
+const DEFAULT_LISTS = {
+ floors:['B3','B2','B1','GR','1F','2F','3F','4F','5F','5.1F','6F','7F','8F','9F','10F','11F','12F','13F','14F','15F','RF','P1','P2','P3','P4','P5','P6','P7','P8'],
+ areas:['Accommodation','Hospital','Basement','Parking','Roof','Other'],
+ deviceTypes:['Smoke Detector','Heat Detector','Duct Detector','Pull Station','Fire Monitor Zone','Beam Detector','Flame Detector','Other'],
+ reportedBy:['Fire Alarm Panel','Control Room','Staff','Security','Occupant','Other'],
+ classifications:['Actual Fire','False Alarm - Unintentional','False Alarm - Nuisance','False Alarm - Malicious','False Alarm - Unknown','Test - System Readiness','Drill - People Readiness','Alarm During Test / Maintenance'],
+ causes:['Actual Fire','Cooking','Steam','Incense (Bukhoor)','Air Freshener / Perfume','Smoking / Vape','Hair Dryer / Iron','Dust - Cleaning','Dust - Works','Water Leak / Humidity','Bad Weather','Heat / Air Flow','Dirty Device','Faulty Device','Pull Station - By Mistake','Pull Station - Pulled On Purpose','Fire Alarm Testing','Evacuation Drill','Maintenance / Other System Test','Undetermined'],
+ teams:['Fire Alarm Technician','Safety Officer','Security','Maintenance Contractor','Facility Management','Other'],
+ actions:['Reset Only','Device Cleaned','Device Replaced','Device Repaired','Sent to Maintenance','Occupant Warned','Under Investigation','No Action (Test / Drill)'],
+ statuses:['Open','Closed'],
+ yesNo:['No','Yes'],
+ roles:['Responsible','Witness','Reporter','Affected','Other']
+};
+const LIST_LABELS = {floors:'Floor',areas:'Area',deviceTypes:'Device Type',reportedBy:'Reported By',classifications:'Classification',causes:'Cause',teams:'Responder Team',actions:'Action Taken',statuses:'Status',yesNo:'Yes / No',roles:'Person Role'};
+const LS_LISTS='fa_lists_v1', LS_LOGO='fa_logo_v1';
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+let lists=JSON.parse(JSON.stringify(DEFAULT_LISTS));
+try{const s=JSON.parse(store.get(LS_LISTS)||'null');if(s)for(const k in DEFAULT_LISTS)if(Array.isArray(s[k])&&s[k].length)lists[k]=s[k];}catch(e){}
+
+function fillSelect(sel,items){const cur=sel.value;sel.innerHTML='';const o=document.createElement('option');o.value='';o.textContent='';sel.appendChild(o);items.forEach(v=>{const op=document.createElement('option');op.value=v;op.textContent=v;sel.appendChild(op)});if(items.includes(cur))sel.value=cur;}
+function fillAll(){document.querySelectorAll('select[data-list]').forEach(s=>fillSelect(s,lists[s.dataset.list]||[]));document.querySelectorAll('select.role').forEach(s=>fillSelect(s,lists.roles));}
+
+const pad=n=>String(n).padStart(2,'0');
+function setNow(){const d=new Date();$('date').value=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());$('time').value=pad(d.getHours())+':'+pad(d.getMinutes());$('prepDate').value=$('date').value;updNo();}
+function updNo(){const d=$('date').value.replace(/-/g,''),t=$('time').value.replace(':','');$('repNo').textContent='FA-'+(d||'00000000')+'-'+(t||'0000');}
+['date','time'].forEach(i=>$(i).addEventListener('input',updNo));
+
+function mins(a,b){if(!a||!b)return'';const [h1,m1]=a.split(':').map(Number),[h2,m2]=b.split(':').map(Number);let x=(h2*60+m2)-(h1*60+m1);if(x<0)x+=1440;return String(x);}
+function updResp(){$('respMin').value=mins($('time').value,$('arr').value);$('durMin').value=mins($('time').value,$('reset').value);}
+['time','arr','reset'].forEach(i=>$(i).addEventListener('input',updResp));
+
+/* logo */
+let logoData=store.get(LS_LOGO);
+function showLogo(){const b=$('logoBox');b.innerHTML='';if(logoData){const i=new Image();i.src=logoData;i.alt='Logo';b.appendChild(i);}else{const s=document.createElement('span');s.textContent='Logo';b.appendChild(s);}}
+$('logoBox').addEventListener('click',()=>$('logoFile').click());
+$('logoFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');const s=Math.min(1,400/img.width,200/img.height);c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);logoData=c.toDataURL('image/png');store.set(LS_LOGO,logoData);showLogo();};img.src=r.result;};r.readAsDataURL(f);e.target.value='';});
+$('removeLogo').addEventListener('click',()=>{logoData=null;store.del(LS_LOGO);showLogo();});
+
+/* lists panel */
+function buildPanel(){const g=$('panelGrid');g.innerHTML='';Object.keys(LIST_LABELS).forEach(k=>{const d=document.createElement('div');d.className='f';const l=document.createElement('label');l.textContent=LIST_LABELS[k];const t=document.createElement('textarea');t.dataset.key=k;t.value=lists[k].join('\n');d.appendChild(l);d.appendChild(t);g.appendChild(d);});}
+$('gearBtn').addEventListener('click',()=>{const p=$('panel');if(!p.classList.contains('on'))buildPanel();p.classList.toggle('on');});
+$('saveLists').addEventListener('click',()=>{document.querySelectorAll('#panelGrid textarea').forEach(t=>{const v=t.value.split('\n').map(s=>s.trim()).filter(Boolean);if(v.length)lists[t.dataset.key]=v;});store.set(LS_LISTS,JSON.stringify(lists));fillAll();$('panel').classList.remove('on');});
+$('resetLists').addEventListener('click',()=>{lists=JSON.parse(JSON.stringify(DEFAULT_LISTS));store.del(LS_LISTS);buildPanel();fillAll();});
+
+/* persons */
+function addPerson(p){p=p||{};const tr=document.createElement('tr');
+ tr.innerHTML='<td><input type="text" class="pn"></td><td><input type="text" class="pi" inputmode="numeric"></td><td><input type="text" class="pd"></td><td><select class="role"></select></td><td><button class="x" type="button" aria-label="Remove">X</button></td>';
+ $('pplBody').appendChild(tr);fillSelect(tr.querySelector('.role'),lists.roles);
+ tr.querySelector('.x').addEventListener('click',()=>tr.remove());}
+$('addPerson').addEventListener('click',()=>addPerson());
+
+/* photos with date-time stamp */
+let photos=[];let pid=0;
+function stampText(ts){const d=new Date(ts);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+'  '+pad(d.getHours())+':'+pad(d.getMinutes());}
+function processPhoto(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const max=1600;const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);
+ const txt=stampText(file.lastModified||Date.now());const fs=Math.max(18,Math.round(c.width*0.032));x.font='bold '+fs+'px "Times New Roman", Times, serif';const tw=x.measureText(txt).width;const padp=Math.round(fs*0.45);const bw=tw+padp*2,bh=fs+padp*2;x.fillStyle='rgba(0,0,0,0.7)';x.fillRect(c.width-bw-padp,c.height-bh-padp,bw,bh);x.fillStyle='#FFFFFF';x.textBaseline='middle';x.fillText(txt,c.width-bw-padp+padp,c.height-bh/2-padp);
+ res({id:++pid,data:c.toDataURL('image/jpeg',0.85),w:c.width,h:c.height,caption:''});};img.onerror=()=>res(null);img.src=r.result;};r.readAsDataURL(file);});}
+function renderPhotos(){const g=$('photos');g.innerHTML='';photos.forEach(p=>{const d=document.createElement('div');d.className='ph';const i=new Image();i.src=p.data;i.alt='Photo';const c=document.createElement('input');c.type='text';c.value=p.caption;c.setAttribute('aria-label','Caption');c.addEventListener('input',()=>p.caption=c.value);const b=document.createElement('button');b.className='x';b.type='button';b.textContent='Remove';b.addEventListener('click',()=>{photos=photos.filter(q=>q.id!==p.id);renderPhotos();});d.appendChild(i);d.appendChild(c);d.appendChild(b);g.appendChild(d);});}
+$('addPhoto').addEventListener('click',()=>$('photoFile').click());
+$('photoFile').addEventListener('change',async e=>{for(const f of Array.from(e.target.files)){const p=await processPhoto(f);if(p)photos.push(p);}renderPhotos();e.target.value='';});
+
+/* signature */
+const sig=$('sig');let sctx,drawing=false,hasSig=false;
+function sizeSig(){const r=sig.getBoundingClientRect();const keep=hasSig?sig.toDataURL():null;sig.width=Math.round(r.width*2);sig.height=Math.round(r.height*2);sctx=sig.getContext('2d');sctx.scale(2,2);sctx.lineWidth=2;sctx.lineCap='round';sctx.strokeStyle='#111111';if(keep){const i=new Image();i.onload=()=>sctx.drawImage(i,0,0,r.width,r.height);i.src=keep;}}
+function pos(e){const r=sig.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+sig.addEventListener('pointerdown',e=>{drawing=true;hasSig=true;const p=pos(e);sctx.beginPath();sctx.moveTo(p.x,p.y);sig.setPointerCapture(e.pointerId);});
+sig.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos(e);sctx.lineTo(p.x,p.y);sctx.stroke();});
+['pointerup','pointercancel'].forEach(t=>sig.addEventListener(t,()=>drawing=false));
+$('sigClear').addEventListener('click',()=>{hasSig=false;sctx.clearRect(0,0,sig.width,sig.height);});
+window.addEventListener('resize',sizeSig);
+
+/* collect + validate */
+const V=id=>$(id).value.trim();
+function fmtDate(v){if(!v)return'';const [y,m,d]=v.split('-');return d+'/'+m+'/'+y;}
+function collect(){return{
+ no:$('repNo').textContent,
+ details:[['Date',fmtDate(V('date'))],['Alarm Start Time',V('time')],['Device ID / Location',V('device')],['Floor',V('floor')],['Area',V('area')],['Flat / Room No.',V('flat')],['Device Type',V('devtype')],['Reported By',V('reportedBy')]],
+ cls:[['Classification',V('cls')],['Cause',V('cause')],['Evacuation',V('evac')],['Civil Defense Notified',V('cd')]],
+ desc:V('desc'),
+ resp:[['Responded By',V('respName')],['Employee ID',V('respId')],['Responder Team',V('respTeam')],['Arrival Time',V('arr')],['Alarm End Time (Reset)',V('reset')],['Response Time (min)',V('respMin')],['Alarm Duration (min)',V('durMin')]],
+ people:Array.from(document.querySelectorAll('#pplBody tr')).map(tr=>({n:tr.querySelector('.pn').value.trim(),i:tr.querySelector('.pi').value.trim(),d:tr.querySelector('.pd').value.trim(),r:tr.querySelector('.role').value})).filter(p=>p.n||p.i||p.d||p.r),
+ photos:photos.slice(),
+ act:[['Action Taken',V('action')],['Status',V('status')]],
+ recs:V('recs'),
+ prep:[['Name',V('prepName')],['Employee ID',V('prepId')],['Job Title',V('prepTitle')],['Date',fmtDate(V('prepDate'))]],
+ sig:hasSig?sig.toDataURL('image/png'):null,
+ logo:logoData};}
+function summary(d){const g=k=>{for(const arr of [d.details,d.cls,d.resp,d.act])for(const r of arr)if(r[0]===k)return r[1];return'';};
+ const loc=[g('Floor'),g('Area'),g('Flat / Room No.')?('Flat/Room '+g('Flat / Room No.')):''].filter(Boolean).join(', ');
+ const se=g('Alarm Start Time')+(g('Alarm End Time (Reset)')?' - '+g('Alarm End Time (Reset)'):'');
+ const rows=[['Date',g('Date')],['Start - End',se],['Alarm Duration (min)',g('Alarm Duration (min)')],['Response Time (min)',g('Response Time (min)')],['Location',loc||g('Device ID / Location')],['Device ID',g('Device ID / Location')],['Classification',g('Classification')],['Cause',g('Cause')],['Evacuation',g('Evacuation')],['Status',g('Status')]];
+ let t=g('Classification')+(g('Cause')?' ('+g('Cause')+')':'')+(loc?' at '+loc:'')+' on '+g('Date')+', '+g('Alarm Start Time')+'.';
+ if(g('Alarm Duration (min)'))t+=' Alarm lasted '+g('Alarm Duration (min)')+' min.';
+ if(g('Response Time (min)'))t+=' Response time '+g('Response Time (min)')+' min.';
+ if(g('Status'))t+=' Status: '+g('Status')+'.';
+ return{rows,text:t};}
+function validate(){let ok=true;document.querySelectorAll('[data-req]').forEach(f=>{const el=f.querySelector('input,select');const bad=!el.value.trim();f.classList.toggle('bad',bad);if(bad)ok=false;});$('formErr').textContent='Complete the required fields marked *.';$('formErr').style.display=ok?'none':'block';if(!ok){const first=document.querySelector('.bad');if(first)first.scrollIntoView({behavior:'smooth',block:'center'});}return ok;}
+document.querySelectorAll('[data-req] input,[data-req] select').forEach(el=>['input','change'].forEach(ev=>el.addEventListener(ev,()=>{const f=el.closest('[data-req]');if(el.value.trim())f.classList.remove('bad');if(!document.querySelector('.bad'))$('formErr').style.display='none';})));
+
+/* print / PDF */
+const AR=/[؀-ۿ]/;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function cell(v){return '<td'+(AR.test(v)?' dir="rtl"':'')+'>'+esc(v)+'</td>';}
+function kvTable(rows){let h='<table>';for(let i=0;i<rows.length;i+=2){h+='<tr><td class="k">'+esc(rows[i][0])+'</td>'+cell(rows[i][1]);if(rows[i+1])h+='<td class="k">'+esc(rows[i+1][0])+'</td>'+cell(rows[i+1][1]);else h+='<td class="k"></td><td></td>';h+='</tr>';}return h+'</table>';}
+function textBlock(v){return '<table><tr>'+cell(v||'')+'</tr></table>';}
+function buildReport(d){let h='<div class="rh"><div class="rl">'+(d.logo?'<img src="'+d.logo+'" alt="Logo">':'')+'</div><div><h1>Fire Alarm Incident Report</h1><div class="rno">Report No. '+esc(d.no)+'</div></div></div>';
+ const sm=summary(d);h+='<h2>Summary</h2>'+kvTable(sm.rows)+'<table><tr><td>'+esc(sm.text)+'</td></tr></table>';
+ h+='<h2>1. Alarm Details</h2>'+kvTable(d.details);
+ h+='<h2>2. Classification</h2>'+kvTable(d.cls);
+ if(d.desc)h+='<table><tr><td class="k">Description</td>'+cell(d.desc)+'</tr></table>';
+ h+='<h2>3. Response</h2>'+kvTable(d.resp);
+ h+='<h2>4. Persons Involved</h2><table><tr><th>Name</th><th>Employee ID</th><th>Department</th><th>Role</th></tr>';
+ if(d.people.length)d.people.forEach(p=>{h+='<tr>'+cell(p.n)+cell(p.i)+cell(p.d)+cell(p.r)+'</tr>';});else h+='<tr><td colspan="4">None</td></tr>';
+ h+='</table>';
+ if(d.photos.length){h+='<h2>5. Photos</h2><div class="rp">';d.photos.forEach(p=>{h+='<div><img src="'+p.data+'" alt="Photo">'+(p.caption?'<p'+(AR.test(p.caption)?' dir="rtl"':'')+'>'+esc(p.caption)+'</p>':'')+'</div>';});h+='</div>';}
+ h+='<h2>'+(d.photos.length?'6':'5')+'. Actions and Recommendations</h2>'+kvTable(d.act);
+ if(d.recs)h+='<table><tr><td class="k">Recommendations</td>'+cell(d.recs)+'</tr></table>';
+ h+='<h2>'+(d.photos.length?'7':'6')+'. Prepared By</h2>'+kvTable(d.prep);
+ h+='<table class="rs"><tr><td class="k">Signature</td><td style="height:60pt">'+(d.sig?'<img src="'+d.sig+'" alt="Signature">':'')+'</td></tr></table>';
+ $('report').innerHTML=h;}
+$('pdfBtn').addEventListener('click',()=>{if(!validate())return;const d=collect();buildReport(d);const prev=document.title;document.title=d.no;const imgs=Array.from($('report').querySelectorAll('img'));Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r;}))).then(()=>{window.print();setTimeout(()=>{document.title=prev;},500);});});
+
+/* Word (.docx) */
+function b64ToBytes(dataUrl){const b=atob(dataUrl.split(',')[1]);const a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
+function imgSize(dataUrl){return new Promise(r=>{const i=new Image();i.onload=()=>r({w:i.naturalWidth,h:i.naturalHeight});i.onerror=()=>r({w:1,h:1});i.src=dataUrl;});}
+$('wordBtn').addEventListener('click',async()=>{
+ if(!validate())return;
+ if(typeof docx==='undefined'){$('formErr').textContent='Word export needs an internet connection.';$('formErr').style.display='block';return;}
+ const d=collect();
+ const {Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,ImageRun,BorderStyle,ShadingType,AlignmentType,VerticalAlign}=docx;
+ const ACC='9E1B1F',LINE='999999';
+ const bd={top:{style:BorderStyle.SINGLE,size:4,color:LINE},bottom:{style:BorderStyle.SINGLE,size:4,color:LINE},left:{style:BorderStyle.SINGLE,size:4,color:LINE},right:{style:BorderStyle.SINGLE,size:4,color:LINE}};
+ const nob={top:{style:BorderStyle.NONE,size:0,color:'FFFFFF'},bottom:{style:BorderStyle.NONE,size:0,color:'FFFFFF'},left:{style:BorderStyle.NONE,size:0,color:'FFFFFF'},right:{style:BorderStyle.NONE,size:0,color:'FFFFFF'}};
+ const P=(t,o)=>{o=o||{};const rtl=AR.test(t||'');return new Paragraph({bidirectional:rtl,alignment:rtl?AlignmentType.RIGHT:AlignmentType.LEFT,spacing:{before:o.before||0,after:o.after||0},children:[new TextRun({text:t||'',bold:!!o.bold,size:o.size||22,color:o.color,rightToLeft:rtl,font:'Times New Roman'})]});};
+ const C=(t,o)=>{o=o||{};return new TableCell({borders:bd,width:o.w?{size:o.w,type:WidthType.PERCENTAGE}:undefined,columnSpan:o.span,shading:o.k?{type:ShadingType.CLEAR,color:'auto',fill:'F0F0F0'}:undefined,margins:{top:60,bottom:60,left:100,right:100},children:[P(t,{bold:!!o.k})]});};
+ const H=t=>new Table({width:{size:100,type:WidthType.PERCENTAGE},rows:[new TableRow({children:[new TableCell({borders:nob,shading:{type:ShadingType.CLEAR,color:'auto',fill:ACC},margins:{top:60,bottom:60,left:120,right:120},children:[P(t,{bold:true,color:'FFFFFF',size:24})]})]})]});
+ const KV=rows=>{const tr=[];for(let i=0;i<rows.length;i+=2){const a=rows[i],b=rows[i+1]||['',''];tr.push(new TableRow({children:[C(a[0],{k:1,w:20}),C(a[1],{w:30}),C(b[0],{k:1,w:20}),C(b[1],{w:30})]}));}return new Table({width:{size:100,type:WidthType.PERCENTAGE},rows:tr});};
+ const ONE=(k,v)=>new Table({width:{size:100,type:WidthType.PERCENTAGE},rows:[new TableRow({children:[C(k,{k:1,w:20}),C(v,{w:80})]})]});
+ const gap=()=>new Paragraph({spacing:{after:80},children:[]});
+ const ch=[];
+ const logoCell=[];
+ if(d.logo){const s=await imgSize(d.logo);const h=60,w=Math.round(s.w*h/s.h);logoCell.push(new Paragraph({children:[new ImageRun({type:'png',data:b64ToBytes(d.logo),transformation:{width:Math.min(w,160),height:Math.round(Math.min(w,160)*s.h/s.w)}})]}));}else logoCell.push(new Paragraph({children:[]}));
+ ch.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},rows:[new TableRow({children:[
+  new TableCell({borders:{...nob,bottom:{style:BorderStyle.SINGLE,size:18,color:ACC}},width:{size:25,type:WidthType.PERCENTAGE},verticalAlign:VerticalAlign.CENTER,children:logoCell}),
+  new TableCell({borders:{...nob,bottom:{style:BorderStyle.SINGLE,size:18,color:ACC}},verticalAlign:VerticalAlign.CENTER,children:[P('Fire Alarm Incident Report',{bold:true,size:34}),P('Report No. '+d.no,{size:22,color:'333333',after:80})]})]})]}));
+ const sm=summary(d);ch.push(gap(),H('Summary'),KV(sm.rows),new Table({width:{size:100,type:WidthType.PERCENTAGE},rows:[new TableRow({children:[C(sm.text,{w:100})]})]}),gap());
+ ch.push(H('1. Alarm Details'),KV(d.details),gap());
+ ch.push(H('2. Classification'),KV(d.cls));if(d.desc)ch.push(ONE('Description',d.desc));ch.push(gap());
+ ch.push(H('3. Response'),KV(d.resp),gap());
+ ch.push(H('4. Persons Involved'));
+ const pr=[new TableRow({children:[C('Name',{k:1,w:35}),C('Employee ID',{k:1,w:20}),C('Department',{k:1,w:25}),C('Role',{k:1,w:20})]})];
+ if(d.people.length)d.people.forEach(p=>pr.push(new TableRow({children:[C(p.n),C(p.i),C(p.d),C(p.r)]})));else pr.push(new TableRow({children:[C('None',{span:4})]}));
+ ch.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},rows:pr}),gap());
+ let n=5;
+ if(d.photos.length){ch.push(H((n++)+'. Photos'));const rows=[];for(let i=0;i<d.photos.length;i+=2){const cells=[];for(const p of [d.photos[i],d.photos[i+1]]){if(!p){cells.push(new TableCell({borders:bd,width:{size:50,type:WidthType.PERCENTAGE},children:[new Paragraph({children:[]})]}));continue;}const w=300,h=Math.round(w*p.h/p.w);const kids=[new Paragraph({children:[new ImageRun({type:'jpg',data:b64ToBytes(p.data),transformation:{width:w,height:h}})]})];if(p.caption)kids.push(P(p.caption,{size:20}));cells.push(new TableCell({borders:bd,width:{size:50,type:WidthType.PERCENTAGE},margins:{top:60,bottom:60,left:60,right:60},children:kids}));}rows.push(new TableRow({cantSplit:true,children:cells}));}ch.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},rows}),gap());}
+ ch.push(H((n++)+'. Actions and Recommendations'),KV(d.act));if(d.recs)ch.push(ONE('Recommendations',d.recs));ch.push(gap());
+ ch.push(H((n++)+'. Prepared By'),KV(d.prep));
+ const sigKids=[];if(d.sig){const s=await imgSize(d.sig);const w=200,h=Math.round(w*s.h/s.w);sigKids.push(new Paragraph({children:[new ImageRun({type:'png',data:b64ToBytes(d.sig),transformation:{width:w,height:h}})]}));}else sigKids.push(new Paragraph({spacing:{before:600},children:[]}));
+ ch.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},rows:[new TableRow({children:[C('Signature',{k:1,w:20}),new TableCell({borders:bd,width:{size:80,type:WidthType.PERCENTAGE},children:sigKids})]})]}));
+ const doc=new Document({creator:'Mosab Alshammari',lastModifiedBy:'Mosab Alshammari',title:'Fire Alarm Incident Report',
+  styles:{default:{document:{run:{font:'Times New Roman',size:22}}}},
+  sections:[{properties:{page:{margin:{top:720,bottom:720,left:720,right:720}}},children:ch}]});
+ const blob=await Packer.toBlob(doc);const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=d.no+'.docx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);
+});
+
+/* clear */
+$('clearBtn').addEventListener('click',()=>{if(!confirm('Clear all fields?'))return;document.querySelectorAll('#form input:not([type=file]),#form textarea').forEach(i=>i.value='');document.querySelectorAll('#form select').forEach(s=>s.value='');$('pplBody').innerHTML='';photos=[];renderPhotos();hasSig=false;sctx.clearRect(0,0,sig.width,sig.height);document.querySelectorAll('.bad').forEach(f=>f.classList.remove('bad'));$('formErr').style.display='none';setNow();updResp();addPerson();});
+
+fillAll();showLogo();setNow();addPerson();sizeSig();
+})();
+</script>
+</body>
+</html>
